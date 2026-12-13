@@ -41,4 +41,17 @@ describe('parseWorkerEnv', () => {
     const env = parseWorkerEnv({ REDIS_URL: 'redis://localhost:6379' })
     expect(env.PORT).toBe(8080)
   })
+  it('validates optional Meta settings', () => {
+    expect(parseEnv(ok).META_APP_ID).toBeUndefined()
+    const meta = {
+      META_APP_ID: '123456',
+      META_APP_SECRET: 's'.repeat(32),
+      META_GRAPH_API_VERSION: 'v25.0',
+    }
+    expect(parseEnv({ ...ok, ...meta }).META_GRAPH_API_VERSION).toBe('v25.0')
+    expect(() => parseEnv({ ...ok, ...meta, META_APP_ID: 'abc' })).toThrow(/META_APP_ID/)
+    expect(() => parseEnv({ ...ok, ...meta, META_GRAPH_API_VERSION: '25' })).toThrow(
+      /META_GRAPH_API_VERSION/,
+    )
+  })
 })

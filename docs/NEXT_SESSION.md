@@ -36,3 +36,15 @@ M2 approved and started: research only. Blocked on user's Meta app + test Page (
 
 ## Known open research
 See KNOWN_ISSUES.md.
+
+## Update 2026-12-14
+CI green (K-016 resolved); M1 live on Railway; user replied `approved` so M2 is authorized. The rule "do not write DB migrations for social accounts until CI shows migrate deploy + drift pass" is now satisfied. Next: pin the Graph version from the user's App Dashboard (needs the user), then schema + migration for SocialAccount/SocialPage with encrypted tokens, then platform-core adapter contract. No live Facebook claim until tested on a real Page.
+
+Done since: M2 step 2 (schema + migration) and step 3 (platform-core contract). Next: confirm CI is green on the new migration, then step 1 (pin Graph version) and step 4 (platform-facebook OAuth + /me/accounts) once the user supplies the Meta app id/secret and a test Page (K-027).
+
+Done since: step 4 adapter code (fake-response tests only). Next: user supplies Meta app id/secret, Graph version and a test Page; then wire env (META_APP_ID, META_APP_SECRET, META_GRAPH_API_VERSION), the connect/callback routes (state check, encrypt tokens with AAD = row id), the data-deletion callback (step 5), and the live text-post test (step 6).
+
+Done since: connect flow, Connections page, data-deletion callback (see PROJECT_STATUS). Next: user creates the Meta app, sets the four variables on Railway, adds the redirect + deletion URLs in Meta; then step 6 live test (connect, list Pages, one text post) with results recorded with date/version. Still to build: privacy policy page, a publish action (M3), reconnect/health-check job.
+
+## Update 2026-12-14 (Checkpoint 06)
+Privacy page and docs/META_APP_SETUP.md done. Next: user follows META_APP_SETUP.md and reports; then step 6 live test (connect, list Pages, one text post), recorded with date/version. Still to build: reconnect/health-check job; M3 publish action only after the live test. Re-run the DB-backed tests with DATABASE_URL (skipped in this session).

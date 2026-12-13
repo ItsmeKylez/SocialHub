@@ -39,3 +39,13 @@ Config as code: `railway.json` (build `pnpm build`, pre-deploy `pnpm db:migrate`
 
 Verified in the sandbox with a real local Redis: queue round trip (2 integration tests, unknown jobs fail loudly), the worker process starts, `/health` 200, processes a `ping` job sent from a separate process and returns `{"pong":true}`, exits on SIGTERM, refuses to start without `REDIS_URL`.
 NOT verified: Railway's builder/Railpack for this second service; `tsx` running TypeScript in Railway's runtime; Redis TLS (`rediss://`) or Railway private-network DNS; behaviour when Redis restarts mid-job.
+
+## Facebook connection variables (added in M2)
+Set on the **web** service (all four, or the Connections page says "Not configured"):
+- `TOKEN_ENCRYPTION_KEY` = base64 of 32 random bytes (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`). Losing or changing it makes stored tokens unreadable: users must reconnect.
+- `META_APP_ID`, `META_APP_SECRET`, `META_GRAPH_API_VERSION` (e.g. `v25.0`) from the Meta app dashboard.
+
+In the Meta app settings add:
+- Valid OAuth redirect URI: `<BETTER_AUTH_URL>/api/connections/facebook/callback` (exact match, https).
+- Data deletion request URL: `<BETTER_AUTH_URL>/api/facebook/data-deletion`.
+- A privacy policy URL (Meta requires one; the app does not have a privacy policy page yet).

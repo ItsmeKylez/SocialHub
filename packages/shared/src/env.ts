@@ -18,6 +18,14 @@ const serverSchema = z.object({
     .string()
     .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be base64 of exactly 32 bytes')
     .optional(),
+  /** Meta (Facebook) app. All three are needed for the Facebook connection to be available. */
+  META_APP_ID: z.string().regex(/^\d+$/, 'must be the numeric app id').optional(),
+  META_APP_SECRET: z.string().min(16, 'looks too short for an app secret').optional(),
+  /** e.g. v25.0, read from the Meta app dashboard (K-025). */
+  META_GRAPH_API_VERSION: z
+    .string()
+    .regex(/^v\d+\.\d+$/, 'must look like v25.0')
+    .optional(),
 })
 
 export type ServerEnv = z.infer<typeof serverSchema>

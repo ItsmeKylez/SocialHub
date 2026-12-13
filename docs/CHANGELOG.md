@@ -27,3 +27,9 @@
 - M1 task 9: apps/worker (BullMQ skeleton, health, graceful shutdown), parseWorkerEnv, real-Redis tests, CI Redis, railway.worker.json, deploy doc. Checkpoint 11.
 - Fix: pnpm-workspace.yaml denies esbuild/msgpackr-extract install scripts so `pnpm install --frozen-lockfile` exits 0 (CI/Railway). Found by re-running a clean install.
 - M2 started: research findings added to API_PERMISSIONS.md (token chain, lifetimes, data-deletion callback); K-025..K-027. No code. Checkpoint 12.
+
+## 2026-12-14
+- M2: added `social_account` / `social_page` tables (migration 20261214000000_social_accounts) and the platform-core adapter contract + error taxonomy. No Facebook API code yet.
+- M2: `@socialhub/platform-facebook` adapter (fake-response tests only, never run against Facebook).
+- M2: Connections page, Facebook start/callback routes, data-deletion callback, token vault service, Meta env settings. Not live-tested against Facebook.
+- M2 (Checkpoint 06): `/privacy` page, `PRIVACY_CONTACT_EMAIL` in .env.example, docs/META_APP_SETUP.md.

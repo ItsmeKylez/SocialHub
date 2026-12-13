@@ -56,6 +56,13 @@ test('account, workspaces, roles and sign-out journey', async ({ page }) => {
   await expect(page).toHaveURL(/\/members/)
   await expect(page.getByRole('cell', { name: email })).toBeVisible()
 
+  // Connections page works for an owner; with no Meta settings nothing can be connected.
+  await page.getByRole('link', { name: 'Connections' }).first().click()
+  await expect(page).toHaveURL(/\/connections/)
+  await expect(page.getByRole('heading', { name: 'Connections' })).toBeVisible()
+  await expect(page.getByText('Nothing connected yet.')).toBeVisible()
+  await page.getByRole('link', { name: 'Members' }).first().click()
+
   // Second workspace + switching persists across reload.
   await page.getByRole('link', { name: 'New workspace' }).click()
   await createWorkspace(page, `Beta ${id}`)
@@ -81,6 +88,21 @@ test('account, workspaces, roles and sign-out journey', async ({ page }) => {
   await page.getByLabel('Password').fill(PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/dashboard/)
+})
+
+test('Facebook data-deletion callback rejects unsigned requests; status page is public', async ({
+  request,
+  page,
+}) => {
+  const res = await request.post('/api/facebook/data-deletion', {
+    form: { signed_request: 'bogus.bogus' },
+  })
+  expect([400, 503]).toContain(res.status()) // 503 when Meta is not configured, 400 when it is
+  await page.goto('/data-deletion?code=abc')
+  await expect(page.getByRole('heading', { name: 'Data deletion' })).toBeVisible()
+  // Starting the connect flow signed out goes to sign-in, never to Facebook.
+  await page.goto('/api/connections/facebook/start')
+  await expect(page).toHaveURL(/\/sign-in/)
 })
 
 test('mobile layout has no horizontal page scroll', async ({ page }) => {

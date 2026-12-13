@@ -127,6 +127,67 @@ describe.skipIf(!url)('schema constraints (real PostgreSQL)', () => {
     await db.auditLog.delete({ where: { id: log.id } })
   })
 
+  it('social accounts/pages: tenant-unique, cascade on org and account delete', async () => {
+    const [u, o] = await Promise.all([mkUser(), mkOrg()])
+    const acct = await db.socialAccount.create({
+      data: {
+        organizationId: o.id,
+        connectedByUserId: u.id,
+        platform: 'facebook',
+        externalId: 'fb-user-1',
+        accessTokenEnc: 'v1.x.y.z',
+      },
+    })
+    expect(acct.status).toBe('active')
+    expect(acct.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    await expect(
+      db.socialAccount.create({
+        data: {
+          organizationId: o.id,
+          platform: 'facebook',
+          externalId: 'fb-user-1',
+          accessTokenEnc: 'v1.x.y.z',
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2002' })
+    const pageData = {
+      organizationId: o.id,
+      socialAccountId: acct.id,
+      platform: 'facebook',
+      externalId: 'page-1',
+      name: 'Test Page',
+      accessTokenEnc: 'v1.a.b.c',
+    }
+    await db.socialPage.create({ data: pageData })
+    await expect(db.socialPage.create({ data: pageData })).rejects.toMatchObject({ code: 'P2002' })
+    // same external page in a different organization is allowed (tenants are isolated)
+    const o2 = await mkOrg()
+    const acct2 = await db.socialAccount.create({
+      data: {
+        organizationId: o2.id,
+        platform: 'facebook',
+        externalId: 'fb-user-1',
+        accessTokenEnc: 'v1.x.y.z',
+      },
+    })
+    await db.socialPage.create({
+      data: { ...pageData, organizationId: o2.id, socialAccountId: acct2.id },
+    })
+    // deleting the connecting user keeps the account (SetNull)
+    await db.user.delete({ where: { id: u.id } })
+    expect(
+      (await db.socialAccount.findUniqueOrThrow({ where: { id: acct.id } })).connectedByUserId,
+    ).toBeNull()
+    // deleting the account cascades its pages
+    await db.socialAccount.delete({ where: { id: acct.id } })
+    expect(await db.socialPage.count({ where: { socialAccountId: acct.id } })).toBe(0)
+    // deleting the organization cascades the rest
+    await db.organization.delete({ where: { id: o2.id } })
+    expect(await db.socialAccount.count({ where: { organizationId: o2.id } })).toBe(0)
+    expect(await db.socialPage.count({ where: { organizationId: o2.id } })).toBe(0)
+    await db.organization.delete({ where: { id: o.id } })
+  })
+
   it('exposes every expected model in the generated client', () => {
     expect(Object.values(Prisma.ModelName).sort()).toEqual(
       [
@@ -136,6 +197,8 @@ describe.skipIf(!url)('schema constraints (real PostgreSQL)', () => {
         'Member',
         'Organization',
         'Session',
+        'SocialAccount',
+        'SocialPage',
         'User',
         'Verification',
       ].sort(),
