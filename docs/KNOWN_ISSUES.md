@@ -1,6 +1,6 @@
 # SocialHub — Known Issues and Open Research
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 
 | ID | Issue | Impact | Planned resolution |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Last updated: 2026-12-13
 | K-013 | Meta native scheduling window: M0 read says 10 min–30 days; social-scheduler code comment says ~75 days (marked "verify" by its author) | Wrong limit would break scheduling validation | Confirm on current Meta docs/real Page in M3 |
 | K-014 | social-scheduler's own QA file lists 9 breaking frontend/backend mismatches; not checked whether fixed | Does not affect us (no code copied) | None |
 | K-015 | Prisma `latest` npm tag is an 8.0 release candidate; we pin 7.10.x. TypeScript 7 exists but `typescript-eslint` does not support it yet | Upgrading later needs a compatibility check | Re-check at M8 |
-| K-016 | Init migration was hand-written (Prisma schema engine download blocked in sandbox); only column-level equivalence was verified | Index/constraint naming could differ from Prisma's expectation, causing drift on first `migrate dev` | User/CI runs `prisma:drift` and `migrate deploy`; fix migration if it reports drift |
+| K-016 | **RESOLVED 2026-12-14:** GitHub CI run #1 (commit fca2a89, green, 1m 43s) ran real `pnpm db:migrate` and `prisma:drift` on PostgreSQL 16 with no drift; web and Postgres also deployed on Railway | None | None |
 | K-017 | Auth tables generated with Better Auth CLI 1.7.30 `auth generate`; the older `@better-auth/cli` package is deprecated | Schema could change on library upgrade | Re-run `npx auth@latest generate` and diff on every better-auth upgrade |
 | K-018 | Email verification, password reset and invitation e-mails are NOT enabled: no mail provider exists yet. Accounts are usable immediately after sign-up. | Unverified e-mail addresses; invitations can be created but not delivered | Provider decision D8 (Resend, provisional); implement mailer + enable `requireEmailVerification` before any public use (M8 at latest) |
 | K-019 | `socialPage`, `post`, `media` permissions are policy only; nothing enforces them until M2+ feature code calls `can()` | None today (features do not exist) | Enforce in each feature's API; add a test per endpoint |
@@ -32,3 +32,8 @@ Last updated: 2026-12-13
 | K-025 | Graph API version not pinned: Meta pages disagree (v25.0 'latest' vs v25-v27 examples seen in M0) and fetch returned stored copies | Wrong version could break calls or hit deprecation | Read the version in the user's App Dashboard; pin it in env as `META_GRAPH_API_VERSION` |
 | K-026 | Page-token lifetime is described inconsistently by two Meta pages | Reconnect logic may be wrong | Test with a real Page and record dates; keep health check + reconnect regardless |
 | K-027 | M2 live test is BLOCKED: no Meta developer app / test Page from the user (open decision 3) | Cannot claim any Facebook feature works | User supplies app id, app secret, a test Page they admin; add redirect URI + data-deletion URL in the app |
+
+| K-028 | Railway free plan refused a Railway-hosted Redis (resource limit). Worker uses an external Redis Cloud free database via `REDIS_URL` (set in Railway only, never in git) | Free-tier limits (30 MB); external latency; plan may change | Revisit when upgrading Railway or when background jobs matter (M3) |
+
+| K-029 | Unknown whether the user's new Meta app offers "Facebook Login" or only "Facebook Login for Business"; the connect flow was written for classic OAuth | Flow may need a `config_id` for Business login | Ask the user which they see in META_APP_SETUP.md step 2 |
+| K-030 | `/privacy` text is a draft written by Claude, not legal review | Meta/App Review or law may require more | Review before any public launch |

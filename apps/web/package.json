@@ -10,7 +10,10 @@
   },
   "dependencies": {
     "@socialhub/auth": "workspace:*",
+    "@socialhub/crypto": "workspace:*",
     "@socialhub/db": "workspace:*",
+    "@socialhub/platform-core": "workspace:*",
+    "@socialhub/platform-facebook": "workspace:*",
     "@socialhub/shared": "workspace:*",
     "next": "16.5.1",
     "react": "^19.2.0",

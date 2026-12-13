@@ -10,6 +10,8 @@ export type {
   Member,
   Invitation,
   AuditLog,
+  SocialAccount,
+  SocialPage,
 } from './generated/client'
 
 /**

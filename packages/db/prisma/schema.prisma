@@ -1,8 +1,8 @@
 // SocialHub schema v1 (M1): authentication, organizations (tenants), memberships, audit log.
 // Auth + organization models mirror what `auth generate` (Better Auth CLI 1.7.30, organization plugin)
 // emits, so the auth library works without a custom adapter. Re-run the CLI and diff after upgrading
-// better-auth. Our additions: Member.role default, AuditLog, extra indexes. Platform tables (pages,
-// posts, jobs) arrive in M2/M3, not here.
+// better-auth. Our additions: Member.role default, AuditLog, extra indexes. M2 adds SocialAccount and
+// SocialPage (connected platform identities and publish targets). Posts and jobs arrive in M3.
 
 generator client {
   provider = "prisma-client"
@@ -26,6 +26,7 @@ model User {
   members       Member[]
   invitations   Invitation[]
   auditLogs     AuditLog[]
+  socialAccounts SocialAccount[]
 
   @@unique([email])
   @@map("user")
@@ -90,6 +91,8 @@ model Organization {
   members     Member[]
   invitations Invitation[]
   auditLogs   AuditLog[]
+  socialAccounts SocialAccount[]
+  socialPages    SocialPage[]
 
   @@unique([slug])
   @@map("organization")
@@ -147,4 +150,58 @@ model AuditLog {
   @@index([organizationId, createdAt])
   @@index([actorUserId])
   @@map("audit_log")
+}
+
+/// A platform identity an organization has authorized (for Facebook: the person who granted access).
+/// Tokens are stored ONLY as AES-256-GCM ciphertext (packages/crypto, format `v1.iv.tag.ct`), bound to
+/// this row's id as AAD. Never store, log or return plaintext tokens. platform/status are validated in
+/// application code (see packages/platform-core), like Member.role.
+model SocialAccount {
+  id                String       @id @default(uuid(7))
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectedByUserId String?
+  connectedBy       User?        @relation(fields: [connectedByUserId], references: [id], onDelete: SetNull)
+  platform          String
+  externalId        String
+  displayName       String?
+  /// active | needs_reauth | revoked
+  status            String       @default("active")
+  /// OAuth scopes granted, space-separated.
+  scopes            String?
+  accessTokenEnc    String
+  tokenExpiresAt    DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  pages             SocialPage[]
+
+  @@unique([organizationId, platform, externalId])
+  @@index([organizationId])
+  @@index([connectedByUserId])
+  @@map("social_account")
+}
+
+/// A place posts can be published to (for Facebook: a Page). organizationId is duplicated from the
+/// account on purpose so every query can be scoped to the tenant directly. Page token is ciphertext
+/// only (same rules as SocialAccount.accessTokenEnc, AAD = this row's id).
+model SocialPage {
+  id              String        @id @default(uuid(7))
+  organizationId  String
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  socialAccountId String
+  socialAccount   SocialAccount @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+  platform        String
+  externalId      String
+  name            String
+  /// active | needs_reauth | revoked
+  status          String        @default("active")
+  accessTokenEnc  String
+  lastCheckedAt   DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([organizationId, platform, externalId])
+  @@index([organizationId])
+  @@index([socialAccountId])
+  @@map("social_page")
 }

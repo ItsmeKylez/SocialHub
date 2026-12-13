@@ -30,8 +30,8 @@ export default async function DashboardPage() {
       <Card>
         <h2 className="font-medium">Publishing</h2>
         <p className="mt-1 text-sm text-muted">
-          No social pages are connected, and nothing can be published yet. Facebook Page connection
-          and publishing are not built; they come in later milestones.
+          Publishing is not built yet. You can connect Facebook Pages on the Connections page;
+          posting comes in a later milestone.
         </p>
       </Card>
     </div>

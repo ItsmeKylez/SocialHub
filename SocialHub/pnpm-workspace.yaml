@@ -1,0 +1,12 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Prisma 7 with driver adapters does not need the postinstall engine downloads; `prisma generate`
+# fetches what it needs on demand. Explicitly deny so pnpm does not fail with ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  prisma: false
+  '@prisma/engines': false
+  # tsx/BullMQ native helpers ship prebuilt binaries or a JS fallback; no install scripts needed.
+  esbuild: false
+  msgpackr-extract: false

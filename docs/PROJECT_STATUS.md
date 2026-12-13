@@ -1,4 +1,14 @@
-# SocialHub — Project Status
+# SocialHub - Project Status
+
+## Update 2026-12-14: M1 verified live; M2 APPROVED by the user
+- Repo pushed to GitHub (ItsmeKylez/SocialHub, main). CI run #1 green: install, format, lint, typecheck, `migrate deploy`, `prisma:drift`, 31 tests, build, 5 e2e. K-016 resolved.
+- Railway: web + Postgres online; worker online with an external Redis Cloud free database (K-028). Railway's own Redis was refused by the free plan.
+- Not yet confirmed by the user: sign-up / workspace creation on the live URL.
+- **M2 work done (offline parts, no Meta calls):** (1) `SocialAccount` and `SocialPage` models + migration `20261214000000_social_accounts` (tokens stored as AES-256-GCM ciphertext only; unique per organization+platform+externalId; cascade on org/account delete; connecting user SetNull). (2) `packages/platform-core`: platform ids, connection statuses, `PlatformError` taxonomy (only rate_limited/transient retryable; unknown_outcome never auto-retried) and the `PlatformAdapter` interface. Verified here: format, lint, typecheck, 37 tests (6 new) against PostgreSQL 16, both migrations apply cleanly on an empty database, web build. NOT verified: `prisma:drift` for the new migration (hand-written; first GitHub CI run decides).
+- **M2 step 4 (code only): `packages/platform-facebook`** - `FacebookAdapter` (OAuth URL, code -> long-lived token exchange, `/me`, `/me/permissions`, `/me/accounts` with pagination, `debug_token` health check, text post to `/{page}/feed`, Graph error -> PlatformError mapping; network failure on a write = unknown_outcome, never retried). Graph version is injected config. 10 tests with FAKE responses only: **never run against the real Graph API; nothing is "working" until live-tested on a real Page (K-025..K-027).** No routes/UI wired yet. Verified here: format, lint, typecheck, 47 tests, web build, `pnpm install --frozen-lockfile`.
+- **M2 step 4b/5 (code): connect flow wired.** `/connections` page (list, Connect Facebook, Disconnect; honest "Not configured" state), `GET /api/connections/facebook/start` (permission check, random state in an HttpOnly Lax cookie), `GET .../callback` (session + permission + constant-time state check, exchange, list Pages, store encrypted), `POST /api/facebook/data-deletion` (HMAC-verified `signed_request`, deletes that Facebook user's connections in all orgs), public `/data-deletion` status page, env vars META_APP_ID / META_APP_SECRET / META_GRAPH_API_VERSION (+ TOKEN_ENCRYPTION_KEY). Verified here with fake Meta settings against the real production server: start redirect + cookie flags, callback guards (wrong state, no session, user denied, exchange failure handled), deletion callback rejects bad and accepts valid signatures, no secrets in logs; 55 unit/integration tests + 6 e2e pass. **NOT verified: any real Facebook call** (K-025..K-027); callback success path with real Pages; Meta app review/privacy policy page (not built).
+- User replied "approved" on 2026-12-14: M2 (platform connections) may start. Still blocked for live testing by K-027 (Meta app + test Page) and K-025 (Graph version).
+
 
 Last updated: 2026-12-13 22:15 (Asia/Phnom_Penh)
 
@@ -36,3 +46,9 @@ Run 2026-12-13 (Checkpoint 05): `pnpm typecheck`, `pnpm lint`, `pnpm format:chec
 
 ## Backup
 Latest: `SocialHub_M1_Checkpoint_05.zip` (adds UI shell + auth screens). Earlier, kept unchanged: `SocialHub_M1_Checkpoint_04.zip`, `_03`, `_02`, `_01`, `SocialHub_M0_Research.zip`. Note: files now live under `docs/`; project root has the code skeleton.
+
+
+## Update 2026-12-14 (Checkpoint 06): privacy page + Meta setup guide
+- Added public `/privacy` page (lists data stored, deletion routes; contact from `PRIVACY_CONTACT_EMAIL`, shows "not configured" if unset) and `docs/META_APP_SETUP.md` (user steps for the Meta app, redirect/deletion/privacy URLs, Railway variables). Redirect URI in the guide matches `lib/facebook.ts`.
+- Verified here: `pnpm install --frozen-lockfile`, format:check, lint, typecheck exit 0; 34 tests passed, **21 skipped (no DATABASE_URL, so DB/integration tests were NOT run this session)**; `next build` lists `/privacy`. Not browser-tested. Privacy text is a draft, not legal advice.
+- Still blocked: live Facebook test (K-027). Nothing Facebook-related is proven to work.
