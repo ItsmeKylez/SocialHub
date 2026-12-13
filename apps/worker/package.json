@@ -1,0 +1,16 @@
+{
+  "name": "@socialhub/worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@socialhub/shared": "workspace:*",
+    "bullmq": "^6.7.14",
+    "ioredis": "^6.1.1",
+    "tsx": "^4.23.15"
+  }
+}

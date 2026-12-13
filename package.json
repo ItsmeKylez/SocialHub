@@ -1,0 +1,33 @@
+{
+  "name": "socialhub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SocialHub - social media publishing platform (Facebook Pages first).",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r exec tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "pnpm --filter @socialhub/db prisma:generate && pnpm --filter @socialhub/web build",
+    "start": "pnpm --filter @socialhub/web start",
+    "db:migrate": "pnpm --filter @socialhub/db prisma:migrate:deploy",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

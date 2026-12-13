@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.next/
+coverage/
+.turbo/
+*.tsbuildinfo
+# secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# local backups
+*.zip
+**/src/generated/
+next-env.d.ts
+test-results/
+playwright-report/
+# redis dumps
+*.rdb
